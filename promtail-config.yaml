@@ -1,0 +1,28 @@
+server:
+  http_listen_address: 127.0.0.1
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /var/lib/promtail/positions.yaml
+
+clients:
+  # Replace 127.0.0.1 with your private VPN/WireGuard/Tailscale Loki IP for off-host shipping
+  - url: http://127.0.0.1:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: security_logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: auth_logs
+          env: prod
+          __path__: /var/log/auth.log
+
+      - targets:
+          - localhost
+        labels:
+          job: auditd
+          env: prod
+          __path__: /var/log/audit/audit.log
